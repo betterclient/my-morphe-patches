@@ -74,6 +74,18 @@ val unlockEQ = patch(
             """.trimIndent()
         )
 
+        val eqEntityConstructor = Fingerprint(
+            definingClass = "Lcom/nothing/core/entity/EQEntity;",
+            name = "<init>",
+            parameters = listOf("[B"),
+            returnType = "V"
+        )
+
+        eqEntityConstructor.method.addInstructions(0, """
+            invoke-static {p1}, Ldev/betterclient/patches/extension/Main;->fixEqPayload([B)[B
+            move-result-object p1
+        """.trimIndent())
+
         val protocolCommandList = Fingerprint(
             definingClass = "Lcom/nothing/elekid/core/protocol/device/ElekidProtocol;",
             name = "getCommandList",

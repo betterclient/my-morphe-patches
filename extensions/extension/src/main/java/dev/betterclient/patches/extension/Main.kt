@@ -19,6 +19,20 @@ object Main {
     )
 
     @JvmStatic
+    fun fixEqPayload(payload: ByteArray?): ByteArray? {
+        if (payload == null || payload.size < 2) return payload
+        var count = payload[1].toInt() and 0xff
+        if (count == 0) count = 3
+        val expected = 6 + count * 13
+        val missing = expected - payload.size
+        if (missing !in 1..4) return payload
+        val fixed = payload.copyOf(expected)
+        val quality = byteArrayOf(0x00, 0x00, 0x80.toByte(), 0x3f)
+        System.arraycopy(quality, 4 - missing, fixed, payload.size, missing)
+        return fixed
+    }
+
+    @JvmStatic
     fun spoofAdvanceEQ(thisObject: Any?): Boolean {
         val productId = runCatching {
             thisObject?.javaClass?.getMethod("getProductId")?.invoke(thisObject) as? String
