@@ -41,6 +41,39 @@ val unlockEQ = patch(
             return-void
         """.trimIndent())
 
+        val eQMode = Fingerprint(
+            definingClass = "Lcom/nothing/core/ext/TWSDeviceExtKt;",
+            name = "eQMode",
+            parameters = listOf("Lcom/nothing/protocol/device/TWSDevice;", "I"),
+            returnType = "Lcom/nothing/protocol/device/TWSDeviceBuilder;"
+        )
+
+        eQMode.method.addInstructions(0, """
+            invoke-static {p0, p1}, Ldev/betterclient/patches/extension/Main;->eQMode(Ljava/lang/Object;I)Ljava/lang/Object;
+            move-result-object v0
+            check-cast v0, Lcom/nothing/protocol/device/TWSDeviceBuilder;
+            return-object v0
+        """.trimIndent())
+
+        val initSimpleEQItem = Fingerprint(
+            definingClass = "Lcom/nothing/forretress/core/device/IOTProductDeviceForretress;",
+            name = "initSimpleEQItem",
+            parameters = listOf("Z", "Z"),
+            returnType = "Ljava/util/List;"
+        )
+
+        val simpleEQCode = initSimpleEQItem.method.implementation!!.instructions.toList()
+        val simpleEQReturnIndex = simpleEQCode.indexOfLast { it.opcode == Opcode.RETURN_OBJECT }
+        val simpleEQRegister = (simpleEQCode[simpleEQReturnIndex] as OneRegisterInstruction).registerA
+
+        initSimpleEQItem.method.addInstructions(
+            simpleEQReturnIndex,
+            """
+                invoke-static {v$simpleEQRegister, p1}, Ldev/betterclient/patches/extension/Main;->forretressSimpleEQItems(Ljava/util/List;Z)Ljava/util/List;
+                move-result-object v$simpleEQRegister
+            """.trimIndent()
+        )
+
         val protocolCommandList = Fingerprint(
             definingClass = "Lcom/nothing/elekid/core/protocol/device/ElekidProtocol;",
             name = "getCommandList",
