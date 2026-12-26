@@ -4,7 +4,7 @@ import android.app.Application;
 
 import com.nothing.earbase.equalizer.viewmodel.BaseEqualizerViewModel;
 
-import java.util.List;
+import java.util.ArrayList;
 
 public class EqualizerViewModel extends BaseEqualizerViewModel {
     public EqualizerViewModel(Application app) {
@@ -15,7 +15,7 @@ public class EqualizerViewModel extends BaseEqualizerViewModel {
         throw new AssertionError();
     }
 
-    public List<?> getEqualizerTypes() {
+    public ArrayList<?> getEqualizerTypes() {
         throw new AssertionError();
     }
 }
