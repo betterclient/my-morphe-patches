@@ -15,3 +15,4 @@ morphe-patcher = { module = "io.github.morpheapp:morphe-patcher", version.ref = 
 
 [plugins]
 animalsniffer = { id = "ru.vyarus.animalsniffer", version.ref = "animalsniffer" }
+android-library = { id = "com.android.library" }
