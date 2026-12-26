@@ -2,15 +2,19 @@ package dev.betterclient.patches.extension
 
 import android.app.Activity
 import android.app.Application
+import com.nothing.base.util.AppGlobals
+import com.nothing.base.util.ext.DataExtKt
+import com.nothing.device.IOTDevice
+import com.nothing.device.IOTDeviceManager
+import com.nothing.forretress.core.equalizer.EqualizerViewModel
+import com.nothing.protocol.device.TWSDevice
+import com.nothing.protocol.device.TWSDeviceBuilder
 
 object Main {
     val queryConstantsClass = Class.forName("com.nothing.base.protocol.constant.ProtocolConstant\$Query")
     val getCustomEqValueCmd = queryConstantsClass
         .getField("GET_CUSTOM_EQ_VALUE")
         .getInt(null)
-
-    private val twsDeviceClass = Class.forName("com.nothing.protocol.device.TWSDevice")
-    private val twsDeviceBuilderClass = Class.forName("com.nothing.protocol.device.TWSDeviceBuilder")
 
     private val forretressDevices = setOf(
         "com.nothing.forretress.core.device.IOTForretressGreen",
@@ -33,13 +37,11 @@ object Main {
     }
 
     @JvmStatic
-    fun spoofAdvanceEQ(thisObject: Any?): Boolean {
-        val productId = runCatching {
-            thisObject?.javaClass?.getMethod("getProductId")?.invoke(thisObject) as? String
-        }.getOrNull()
-        val clsName = thisObject?.javaClass?.name
+    fun spoofAdvanceEQ(thisObject: IOTDevice): Boolean {
+        val productId = thisObject.productId
+        val clsName = thisObject.javaClass.name
 
-        return if (productId == "B175" || clsName in forretressDevices) true else false
+        return productId == "B175" || clsName in forretressDevices
     }
 
     @JvmStatic
@@ -53,41 +55,31 @@ object Main {
         return map
     }
 
-    private fun isForretress(device: Any?): Boolean {
+    private fun isForretress(device: TWSDevice): Boolean {
         return runCatching {
-            val address = device?.javaClass?.getMethod("getAddress")?.invoke(device) as? String
-                ?: return false
-            val managerClass = Class.forName("com.nothing.device.IOTDeviceManager")
-            val manager = managerClass.getField("INSTANCE").get(null)
-            val iotDevice = managerClass.getMethod("getIOTDeviceByMacAddress", String::class.java).invoke(manager, address)
-            iotDevice?.javaClass?.getMethod("getProductId")?.invoke(iotDevice) == "B175"
+            val address = device.address
+            val manager = IOTDeviceManager.INSTANCE
+            val iotDevice = manager.getIOTDeviceByMacAddress(address)
+            iotDevice.productId == "B175"
         }.getOrDefault(false)
     }
 
     private fun eqPayload(type: Int): ByteArray {
         return runCatching {
-            Class.forName("com.nothing.base.util.ext.DataExtKt")
-                .getMethod(
-                    "toByteArray\$default",
-                    Int::class.javaPrimitiveType,
-                    Int::class.javaPrimitiveType,
-                    Int::class.javaPrimitiveType,
-                    Any::class.java,
-                )
-                .invoke(null, type, 0, 1, null) as ByteArray
+            DataExtKt.`toByteArray$default`(type, 0, 1, null)
         }.getOrElse { byteArrayOf(type.toByte()) }
     }
 
-    private fun buildEqModeBuilder(device: Any?, type: Int, setCommand: Int, getCommand: Int): Any {
-        val builder = twsDeviceBuilderClass.getConstructor(twsDeviceClass).newInstance(device)
-        twsDeviceBuilderClass.getMethod("setSetCommand", Int::class.javaPrimitiveType).invoke(builder, setCommand)
-        twsDeviceBuilderClass.getMethod("setSetPayload", ByteArray::class.java).invoke(builder, eqPayload(type))
-        twsDeviceBuilderClass.getMethod("getCommand", Int::class.javaPrimitiveType).invoke(builder, getCommand)
+    private fun buildEqModeBuilder(device: TWSDevice, type: Int, setCommand: Int, getCommand: Int): Any {
+        val builder = TWSDeviceBuilder(device)
+        builder.setSetCommand(setCommand)
+        builder.setSetPayload(eqPayload(type))
+        builder.getCommand(getCommand)
         return builder
     }
 
     @JvmStatic
-    fun eQMode(device: Any?, type: Int): Any {
+    fun eQMode(device: TWSDevice, type: Int): Any {
         return if (isForretress(device)) {
             buildEqModeBuilder(device, type, 0xf01d, 0xc050)
         } else {
@@ -98,16 +90,12 @@ object Main {
     @JvmStatic
     fun forretressSimpleEQItems(original: List<*>, isSystemPage: Boolean): List<*> {
         return runCatching {
-            val globalsClass = Class.forName("com.nothing.base.util.AppGlobals")
-            val globals = globalsClass.getField("INSTANCE").get(null)
-            val application = globalsClass.getMethod("get").invoke(globals) as Application
-            val vmClass = Class.forName("com.nothing.forretress.core.equalizer.EqualizerViewModel")
-            val viewModel = vmClass.getConstructor(Application::class.java).newInstance(application)
-            Class.forName("com.nothing.earbase.equalizer.viewmodel.BaseEqualizerViewModel")
-                .getMethod("setSystemPage", Boolean::class.javaPrimitiveType)
-                .invoke(viewModel, isSystemPage)
-            vmClass.getMethod("initSoundTypes").invoke(viewModel)
-            vmClass.getMethod("getEqualizerTypes").invoke(viewModel) as List<*>
+            val app = AppGlobals.INSTANCE.get()
+            val viewModel = EqualizerViewModel(app)
+
+            viewModel.setSystemPage(isSystemPage)
+            viewModel.initSoundTypes()
+            viewModel.equalizerTypes
         }.getOrDefault(original)
     }
 }

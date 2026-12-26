@@ -1,7 +1,6 @@
 package dev.betterclient.patches.equnlock
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.Opcode
@@ -24,7 +23,7 @@ val unlockEQ = patch(
         )
 
         isSupportAdvanceEQ.method.addInstructions(0, """
-            invoke-static {p0}, Ldev/betterclient/patches/extension/Main;->spoofAdvanceEQ(Ljava/lang/Object;)Z
+            invoke-static {p0}, Ldev/betterclient/patches/extension/Main;->spoofAdvanceEQ(Lcom/nothing/device/IOTDevice;)Z
             move-result v0
             return v0
         """.trimIndent())
@@ -49,7 +48,7 @@ val unlockEQ = patch(
         )
 
         eQMode.method.addInstructions(0, """
-            invoke-static {p0, p1}, Ldev/betterclient/patches/extension/Main;->eQMode(Ljava/lang/Object;I)Ljava/lang/Object;
+            invoke-static {p0, p1}, Ldev/betterclient/patches/extension/Main;->eQMode(Lcom/nothing/protocol/device/TWSDevice;I)Ljava/lang/Object;
             move-result-object v0
             check-cast v0, Lcom/nothing/protocol/device/TWSDeviceBuilder;
             return-object v0

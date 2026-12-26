@@ -5,3 +5,7 @@ extension {
 android {
     namespace = "dev.betterclient.patches.extension"
 }
+
+dependencies {
+    compileOnly(project(":extensions:extension:stub"))
+}
