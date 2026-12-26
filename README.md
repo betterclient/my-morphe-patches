@@ -13,6 +13,11 @@ Click the button below, or manually add this repo url to Morphe Manager: https:/
 ## 🩹 Patches list
 
 <!-- PATCHES_START -->
+> **[v1.0.0-dev.1](https://github.com/betterclient/my-morphe-patches/releases/tag/v1.0.0-dev.1)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**1 patch** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+
+| # | App | Patches | Version | Package |
+|---|---|---|---|---|
+| 1 | [**Nothing X**](PATCHES.md#nothing-x-comnothingsmartcenter) | 1 | — | [`com.nothing.smartcenter`](https://play.google.com/store/apps/details?id=com.nothing.smartcenter) |
 <!-- PATCHES_END -->
 
 ### 🛠️ Building locally
